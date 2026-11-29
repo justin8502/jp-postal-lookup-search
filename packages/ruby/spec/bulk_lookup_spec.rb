@@ -16,8 +16,8 @@ RSpec.describe "bulk_lookup" do
   context "with 21 postal addresses" do
     it "checks consistent lookup + search behavior" do
       postal_codes.each do |postal_code|
-        address_lookup = JpPostalLookupSearch.lookup_address_by_postal_code(postal_code: postal_code)
-        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: address_lookup)
+        address_lookup = JpPostalLookupSearch.lookup_address_by_postal_code(postal_code)
+        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address_lookup)
 
         expect(postal_code).to eq(postal_lookup)
       end

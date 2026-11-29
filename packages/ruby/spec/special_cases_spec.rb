@@ -17,8 +17,8 @@ RSpec.describe "special_cases" do
 
   context "when searching a town that is also a city (一円)" do
     it "correctly resolves the full address and shorthand" do
-      postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: ichien_address)
-      postal_lookup_short = JpPostalLookupSearch.search_postal_code_by_address(address: ichien_address_short)
+      postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(ichien_address)
+      postal_lookup_short = JpPostalLookupSearch.search_postal_code_by_address(ichien_address_short)
 
       expect(postal_lookup).to eq(ichien_postal)
       expect(postal_lookup_short).to eq(ichien_postal)
@@ -27,7 +27,7 @@ RSpec.describe "special_cases" do
 
   context "address that does not match any specific town" do
     it "correctly falls back to その他 (if it exists)" do
-      postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: tokyo_shinjuku_other)
+      postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(tokyo_shinjuku_other)
 
       expect(postal_lookup).to eq(tokyo_shinjuku_other_postal)
     end
@@ -35,7 +35,7 @@ RSpec.describe "special_cases" do
 
   context "address that does not match any specific town" do
     it "correctly falls back to 以下に掲載がない場合 (if it exists)" do
-      postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: fukuoka_koge_other)
+      postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(fukuoka_koge_other)
 
       expect(postal_lookup).to eq(fukuoka_koge_other_postal)
     end

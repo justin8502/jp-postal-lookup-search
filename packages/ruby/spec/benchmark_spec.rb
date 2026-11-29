@@ -49,9 +49,7 @@ RSpec.describe "benchmark" do
         "lookup_address_by_postal_code",
         postal_codes
       ) do |postal_code|
-        JpPostalLookupSearch.lookup_address_by_postal_code(
-          postal_code: postal_code
-        )
+        JpPostalLookupSearch.lookup_address_by_postal_code(postal_code)
       end
     end
   end
@@ -62,9 +60,7 @@ RSpec.describe "benchmark" do
         "lookup_address_kana_by_postal_code",
         postal_codes
       ) do |postal_code|
-        JpPostalLookupSearch.lookup_address_kana_by_postal_code(
-          postal_code: postal_code
-        )
+        JpPostalLookupSearch.lookup_address_kana_by_postal_code(postal_code)
       end
     end
   end
@@ -75,9 +71,7 @@ RSpec.describe "benchmark" do
         "lookup_address_parts_by_postal_code",
         postal_codes
       ) do |postal_code|
-        JpPostalLookupSearch.lookup_address_parts_by_postal_code(
-          postal_code: postal_code
-        )
+        JpPostalLookupSearch.lookup_address_parts_by_postal_code(postal_code)
       end
     end
   end
@@ -88,9 +82,7 @@ RSpec.describe "benchmark" do
         "search_postal_code_by_address",
         addresses
       ) do |address|
-        JpPostalLookupSearch.search_postal_code_by_address(
-          address: address
-        )
+        JpPostalLookupSearch.search_postal_code_by_address(address)
       end
     end
   end

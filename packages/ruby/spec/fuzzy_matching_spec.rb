@@ -36,7 +36,7 @@ RSpec.describe "fuzzy_matching" do
   context "with various tokyo address text formats" do
     it "checks consistent search behavior" do
       tokyo_text_variance.each do |tokyo_address|
-        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: tokyo_address)
+        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(tokyo_address)
 
         expect(postal_lookup).to eq(tokyo_text_variance_postal)
       end
@@ -46,7 +46,7 @@ RSpec.describe "fuzzy_matching" do
   context "with miyazaki nichinan agatahigashi addresses with different chome but same postal code" do
     it "correctly matches to the same address" do
       miyazaki_nichinan_agatahigashi_chome.each do |miyazaki_address|
-        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: miyazaki_address)
+        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(miyazaki_address)
 
         expect(postal_lookup).to eq(miyazaki_nichinan_agatahigashi_postal)
       end
@@ -56,7 +56,7 @@ RSpec.describe "fuzzy_matching" do
   context "with hokkaido addresses with different chome but same postal code" do
     it "correctly matches to the same address" do
       hokkaido_chome.each do |hokkaido_address|
-        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: hokkaido_address)
+        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(hokkaido_address)
 
         expect(postal_lookup).to eq(hokkaido_postal)
       end

@@ -9,6 +9,19 @@ Supports partial/incomplete matching, local overrides (see usage).
 
 Example:
 ```rb
+require "jp_postal_lookup_search"
+
+...
+
+JpPostalLookupSearch.lookup_address_by_postal_code("6500021")
+# "兵庫県神戸市中央区三宮町"
+JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")
+# "6500021"
+
+JpPostalLookupSearch.lookup_address_by_postal_code("0600001")
+# "北海道札幌市中央区北一条西（１～１９丁目）"
+JpPostalLookupSearch.search_postal_code_by_address("北海道札幌市中央区北一条西９丁目")
+# "0600001"
 ```
 
 ---
@@ -35,49 +48,114 @@ Example:
 
 Installation
 ```
+gem install jp_postal_lookup_search
 ```
 Importing methods & PostalAddress class
 ```rb
+require "jp_postal_lookup_search"
 ```
 
 In addition to the packaged methods, this package also exposes a PostalAddress class 
 that can be used to manage prefecture/city/town information. 
 
 ```rb
+sample_location = JpPostalLookupSearch::PostalAddress.new("6008001")
+# 京都府京都市下京区真町
+sample_location.update_custom(
+  {
+    pref: "東京都",
+    pref_kana: "ﾄｳｷｮｳﾄ",
+  }
+)
+sample_location.address
+# 東京都京都市下京区真町
 ```
 
 Initialization takes in both postal code and address, and you can pass custom attributes directly during initialization.
 
 ```rb
+sample_location = JpPostalLookupSearch::PostalAddress.new("6008001")
+sample_location = JpPostalLookupSearch::PostalAddress.new("埼玉県さいたま市大宮区宮町")
+# custom
+sample_location = JpPostalLookupSearch::PostalAddress.new("1020075",
+  {
+    street: "6-16",
+    building: "二松学舎大学 九段1・2号館",
+    street_kana: "6-16ﾆｼｮｳｶﾞｸｼｬﾀﾞｲｶﾞｸ",
+    building_kana: "ｸﾀﾞﾝ1･2ｺﾞｳｶﾝ"
+  }
+)
 ```
 
 You could even overwrite the kana fields with english:
 
 ```rb
+location_en_kana = JpPostalLookupSearch::PostalAddress.new("1110032", 
+  {
+    pref_kana: "Tokyo-To ",
+    city_kana: "Taito-Ku ",
+    town_kana: "Asakusa ",
+    street_kana: "2 Chome-3-1"
+  }
+)
+location_en_kana.kana
+# Tokyo-To Taito-Ku Asakusa 2 Chome-3-1
 ```
 
 ---
 
 インストール
 ```
+gem install jp_postal_lookup_search
 ```
 関数および PostalAddress クラスのインポート
 ```rb
+require "jp_postal_lookup_search"
 ```
 
 メソッドに加えて、PostalAddressで都道府県・市区町村・町域など情報を取得・調整できます。
 
 ```rb
+sample_location = JpPostalLookupSearch::PostalAddress.new("6008001")
+# 京都府京都市下京区真町
+sample_location.update_custom(
+  {
+    pref: "東京都",
+    pref_kana: "ﾄｳｷｮｳﾄ",
+  }
+)
+sample_location.address
 ```
 
 郵便番号および住所から初期化できます。また、カスタム項目（都道府県・市区町村・町域など）を指定して初期化することも可能です。
 
 ```rb
+sample_location = JpPostalLookupSearch::PostalAddress.new("6008001")
+sample_location = JpPostalLookupSearch::PostalAddress.new("埼玉県さいたま市大宮区宮町")
+# custom
+sample_location = JpPostalLookupSearch::PostalAddress.new("1020075",
+  {
+    street: "6-16",
+    building: "二松学舎大学 九段1・2号館",
+    street_kana: "6-16ﾆｼｮｳｶﾞｸｼｬﾀﾞｲｶﾞｸ",
+    building_kana: "ｸﾀﾞﾝ1･2ｺﾞｳｶﾝ"
+  }
+)
 ```
 
 カナのプロパティを英語で上書きしてしまってもいいですよ。
 
 ```rb
+location_en_kana = JpPostalLookupSearch::PostalAddress.new("1110032", 
+  {
+    pref_kana: "Tokyo-To ",
+    city_kana: "Taito-Ku ",
+    town_kana: "Asakusa ",
+    street_kana: "2 Chome-3-1"
+  }
+)
+location_en_kana.kana
+# Tokyo-To Taito-Ku Asakusa 2 Chome-3-1
 ```
 
 ## Development

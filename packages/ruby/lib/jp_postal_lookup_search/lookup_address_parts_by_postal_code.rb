@@ -3,7 +3,7 @@
 # This module defines the top-level lookup_address_parts_by_postal_code function.
 module JpPostalLookupSearch
   class << self
-    def lookup_address_parts_by_postal_code(postal_code:)
+    def lookup_address_parts_by_postal_code(postal_code)
       address_parts = {
         pref: "",
         city: "",

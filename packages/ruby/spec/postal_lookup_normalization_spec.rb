@@ -14,8 +14,8 @@ RSpec.describe "postal_lookup_normalization" do
   context "with nonstandard postal codes" do
     it "correctly normalizes the postal code after performing a lookup + search" do
       postal_codes.each do |postal_code|
-        address_lookup = JpPostalLookupSearch.lookup_address_by_postal_code(postal_code: postal_code)
-        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address: address_lookup)
+        address_lookup = JpPostalLookupSearch.lookup_address_by_postal_code(postal_code)
+        postal_lookup = JpPostalLookupSearch.search_postal_code_by_address(address_lookup)
 
         expect(postal_lookup).to eq(base_postal_code)
       end

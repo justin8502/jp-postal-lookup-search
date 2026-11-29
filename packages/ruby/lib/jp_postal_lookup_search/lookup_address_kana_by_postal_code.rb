@@ -3,7 +3,7 @@
 # This module defines the top-level lookup_address_kana_by_postal_code function.
 module JpPostalLookupSearch
   class << self
-    def lookup_address_kana_by_postal_code(postal_code:)
+    def lookup_address_kana_by_postal_code(postal_code)
       postal_code = Utils.normalize_postal_code(postal_code)
       prefecture_code, city_town_code = Utils.split_postal_address(address: postal_code)
       prefecture_data = Data::POSTAL_CODE_MAP[prefecture_code]

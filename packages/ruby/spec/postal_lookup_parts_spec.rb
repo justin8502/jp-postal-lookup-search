@@ -12,8 +12,8 @@ RSpec.describe "postal_lookup_parts" do
   context "with defined postal codes" do
     it "checks that lookup_address_parts_by_postal_code values are equivalent to regular lookup string" do
       postal_codes.each do |postal_code|
-        address_lookup = JpPostalLookupSearch.lookup_address_by_postal_code(postal_code: postal_code)
-        address_lookup_parts = JpPostalLookupSearch.lookup_address_parts_by_postal_code(postal_code: postal_code)
+        address_lookup = JpPostalLookupSearch.lookup_address_by_postal_code(postal_code)
+        address_lookup_parts = JpPostalLookupSearch.lookup_address_parts_by_postal_code(postal_code)
 
         expect(address_lookup).to eq(
           [

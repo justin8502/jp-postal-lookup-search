@@ -3,7 +3,7 @@
 # This module defines the top-level search_postal_code_by_address function.
 module JpPostalLookupSearch
   class << self
-    def search_postal_code_by_address(address:)
+    def search_postal_code_by_address(address)
       pref_map = Data::ADDRESS_MAP
       idx = 0
 
