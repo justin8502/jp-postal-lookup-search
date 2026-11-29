@@ -1,4 +1,6 @@
 # JP Postal Lookup Search
+[![gem Version](https://badge.fury.io/rb/jp-postal-lookup-search.svg)](https://rubygems.org/gems/jp-postal-lookup-search)
+![CI/CD](https://github.com/justin8502/jp-postal-lookup-search/actions/workflows/ci-ruby.yml/badge.svg)
 
 ※日本語版が続きます
 
