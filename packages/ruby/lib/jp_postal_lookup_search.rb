@@ -1,1 +1,9 @@
 # frozen_string_literal: true
+
+require_relative "jp_postal_lookup_search/constants"
+require_relative "jp_postal_lookup_search/data"
+require_relative "jp_postal_lookup_search/utils"
+require_relative "jp_postal_lookup_search/lookup_address_by_postal_code"
+require_relative "jp_postal_lookup_search/lookup_address_parts_by_postal_code"
+require_relative "jp_postal_lookup_search/lookup_address_kana_by_postal_code"
+require_relative "jp_postal_lookup_search/search_postal_code_by_address"

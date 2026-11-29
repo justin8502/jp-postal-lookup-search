@@ -11,9 +11,9 @@ module JpPostalLookupSearch
     SUFFIX_OPTIONS = %w[丁目 番地 番 号"].freeze
     PREFECTURE_DIGITS = 3
     SPECIAL_NOTES = {
-      BUILDINGS_AFTER_EXCLUDED: [],
-      OTHER: [],
-      ICHIEN: []
+      BUILDINGS_AFTER_EXCLUDED => [],
+      OTHER => [],
+      ICHIEN => []
     }.freeze
 
     # REGEX Constants
