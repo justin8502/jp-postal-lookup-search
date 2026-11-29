@@ -38,6 +38,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   # Development dependencies
+  spec.add_development_dependency "benchmark"
   spec.add_development_dependency "irb"
   spec.add_development_dependency "rake", ">= 13.0"
   spec.add_development_dependency "rspec"

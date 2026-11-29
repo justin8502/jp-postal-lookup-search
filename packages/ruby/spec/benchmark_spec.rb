@@ -25,7 +25,6 @@ RSpec.describe "benchmark" do
       "京都府京都市下京区真町"
     ]
   end
-  # print_benchmark_tests(search_postal_code_by_address, addresses)
 
   def print_benchmark_tests(name, inputs, runs: 1_000, &block)
     elapsed = Benchmark.realtime do
@@ -44,7 +43,7 @@ RSpec.describe "benchmark" do
     )
   end
 
-  context "lookup_address_by_postal_code" do
+  context "with lookup_address_by_postal_code" do
     it "performs 10000 lookup_address_by_postal_code calls" do
       print_benchmark_tests(
         "lookup_address_by_postal_code",
@@ -57,7 +56,7 @@ RSpec.describe "benchmark" do
     end
   end
 
-  context "lookup_address_kana_by_postal_code" do
+  context "with lookup_address_kana_by_postal_code" do
     it "performs 10000 lookup_address_kana_by_postal_code calls" do
       print_benchmark_tests(
         "lookup_address_kana_by_postal_code",
@@ -70,7 +69,7 @@ RSpec.describe "benchmark" do
     end
   end
 
-  context "lookup_address_parts_by_postal_code" do
+  context "with lookup_address_parts_by_postal_code" do
     it "performs 10000 lookup_address_parts_by_postal_code calls" do
       print_benchmark_tests(
         "lookup_address_parts_by_postal_code",
@@ -83,7 +82,7 @@ RSpec.describe "benchmark" do
     end
   end
 
-  context "search_postal_code_by_address" do
+  context "with search_postal_code_by_address" do
     it "performs 10000 search_postal_code_by_address calls" do
       print_benchmark_tests(
         "search_postal_code_by_address",
