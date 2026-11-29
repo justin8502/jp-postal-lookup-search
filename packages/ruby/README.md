@@ -26,6 +26,10 @@ Example:
 
 | Method / 関数 | Description / 説明 | Example / 例 | Speed / 速度 |
 |---|---|---|---|
+| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_by_postal_code("6500021")` | ~8.993 µs / call |
+| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_parts_by_postal_code("6500021")` | ~5.062 µs / call |
+| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `JpPostalLookupSearch.lookup_address_kana_by_postal_code("6500021")` | ~4.142 µs / call |
+| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~644.589 µs / call |
 
 ## Usage
 

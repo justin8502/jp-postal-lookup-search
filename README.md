@@ -17,6 +17,7 @@ Current package support: Python, Typescript
 |---|---|
 | Python | ![Python CI](https://github.com/justin8502/jp-postal-lookup-search/actions/workflows/ci-python.yml/badge.svg) |
 | TypeScript | ![TypeScript CI](https://github.com/justin8502/jp-postal-lookup-search/actions/workflows/ci-typescript.yml/badge.svg) |
+| Ruby | ![TypeScript CI](https://github.com/justin8502/jp-postal-lookup-search/actions/workflows/ci-ruby.yml/badge.svg) |
 
 ---
 

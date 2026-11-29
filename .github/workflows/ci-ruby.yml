@@ -25,6 +25,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Build Ruby package data
+        run: python scripts/build_ruby.py
+
       - name: Install dependencies
         working-directory: packages/ruby
         run: bundle install
