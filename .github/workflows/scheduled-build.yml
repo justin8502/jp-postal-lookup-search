@@ -1,4 +1,4 @@
-name: Scrape + Generate JSON
+name: Scrape Datasets + Re-Release Packages
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   id-token: write
 
 jobs:
-  update:
+  update-build-release:
     runs-on: ubuntu-latest
 
     steps:
