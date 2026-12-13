@@ -1,5 +1,6 @@
 import os
 import subprocess
+import glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "json")
@@ -40,6 +41,17 @@ else:
     cwd=TYPESCRIPT_PACKAGE,
     check=True,
   )
+
+# Clean previous builds
+for package in glob.glob(os.path.join(TYPESCRIPT_PACKAGE, "*.tgz")):
+  os.remove(package)
+
+# Install dependencies for current platform
+subprocess.run(
+    [npm, "ci"],
+    cwd=TYPESCRIPT_PACKAGE,
+    check=True,
+)
 
 # Build npm package
 subprocess.run(

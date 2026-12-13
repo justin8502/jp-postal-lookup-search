@@ -1,17 +1,20 @@
 import csv
 import json
 import os
-from typing import Dict
 from requests import get
 from io import BytesIO, TextIOWrapper
 from zipfile import ZipFile
-from dataclasses import dataclass
+from typing import TypedDict
 
-type PostalMapEntry = dict[str, int]
+type PostalMapEntry = dict[str, str]
+type AddressTownMap = dict[str, str]
+type AddressCityMap = dict[str, AddressTownMap]
+type AddressMapEntry = dict[str, AddressCityMap]
 
-@dataclass
-class AddressMapEntry:
-  city: Dict[str, int]
+class JSONDumpOptions(TypedDict):
+  ensure_ascii: bool
+  separators: tuple[str, str]
+  indent: int
 
 def split_postal_address(addr: str) -> tuple[str, str]:
   return addr[0:3], addr[3:]
@@ -30,10 +33,12 @@ def merge_existing(existing: str, new: str) -> str:
     existing_town_kata + new_town_kata
   ])
 
-def dedupe_address_map(address_map):
-  for prefecture, cities in address_map.items():
+def dedupe_address_map(
+  address_map: dict[str, AddressCityMap]
+) -> dict[str, AddressCityMap]:
+  for _, cities in address_map.items():
     for city, towns in cities.items():
-      dedupe_town_map = {}
+      dedupe_town_map: AddressTownMap = {}
 
       for key, code in sorted(
         towns.items(),
@@ -43,11 +48,14 @@ def dedupe_address_map(address_map):
         if code not in dedupe_town_map.values():
           dedupe_town_map[key] = code
 
-      address_map[prefecture][city] = dedupe_town_map
+      cities[city] = dedupe_town_map
 
   return address_map
 
-def extract_row(row: list[str], postal_code_map: Dict[str, PostalMapEntry], address_map: Dict[str, AddressMapEntry]) -> None:
+def extract_row(
+  row: list[str],
+  postal_code_map: dict[str, PostalMapEntry],
+  address_map: dict[str, AddressCityMap]) -> None:
   # 全国地方公共団体コード（JIS X0401、X0402）………　半角数字
   # （旧）郵便番号（5桁）………………………………………　半角数字
   # 郵便番号（7桁）………………………………………　半角数字
@@ -83,62 +91,75 @@ def extract_row(row: list[str], postal_code_map: Dict[str, PostalMapEntry], addr
 
   prefecture_code, city_town_code = split_postal_address(postal_code)
 
-  # Concat into single strings to reduce json size
   prefecture_condensed = f"{prefecture_name}|{prefecture_kata}"
   city_town_condensed = f"{city_name}|{town_name}|{city_kata}|{town_kata}"
 
-  pref = postal_code_map.setdefault(prefecture_code, {
-    "prefecture": prefecture_condensed
-  })
+  pref = postal_code_map.setdefault(
+    prefecture_code,
+    {"prefecture": prefecture_condensed}
+  )
 
   if city_town_code in pref:
     pref[city_town_code] = merge_existing(
-      pref[city_town_code], city_town_condensed
+      pref[city_town_code],
+      city_town_condensed
     )
   else:
     pref[city_town_code] = city_town_condensed
 
   recombined_town_key = pref[city_town_code].split("|")[1]
 
-  address_map.setdefault(prefecture_name, {}) \
-             .setdefault(city_name, {})[recombined_town_key] = postal_code
+  cities = address_map.setdefault(prefecture_name, {})
+  towns = cities.setdefault(city_name, {})
+  towns[recombined_town_key] = postal_code
 
-def fetch_and_populate_maps() -> tuple[Dict[str, PostalMapEntry], Dict[str, AddressMapEntry]]:
+def fetch_and_populate_maps() -> tuple[
+  dict[str, PostalMapEntry],
+  dict[str, AddressCityMap]
+]:
   ken_all_url = get('https://www.post.japanpost.jp/service/search/zipcode/download/kogaki/zip/ken_all.zip')
   zip_file = ZipFile(BytesIO(ken_all_url.content))
   files = zip_file.namelist()
 
-  postal_code_map = {}
-  address_map = {}
+  postal_code_map: dict[str, PostalMapEntry] = {}
+  address_map: dict[str, AddressCityMap] = {}
   with zip_file.open(files[0], 'r') as raw_content:
     jp_encoded_file = TextIOWrapper(raw_content, encoding='cp932', newline='')
     csvreader = csv.reader(jp_encoded_file)
     for row in csvreader:
       extract_row(row, postal_code_map, address_map)
 
-  return [postal_code_map, address_map]
+  return postal_code_map, address_map
 
-def write_to_files(postal_code_map: Dict[str, PostalMapEntry], address_map: Dict[str, AddressMapEntry]) -> None:
-  script_dir = os.path.dirname(__file__)
+def write_to_files(
+  postal_code_map: dict[str, PostalMapEntry],
+  address_map: dict[str, AddressCityMap]
+) -> None:
+  script_dir = os.path.dirname(os.path.abspath(__file__))
+  output_dir = os.path.abspath(os.path.join(script_dir, "../json"))
+  os.makedirs(output_dir, exist_ok=True)
 
-  file_defaults = {
+  file_defaults: JSONDumpOptions = {
     "ensure_ascii": False,
     "separators": (",", ":"),
     "indent": 2,
   }
 
-  files = {
+  files: dict[
+    str,
+    dict[str, PostalMapEntry] | dict[str, AddressCityMap]
+  ] = {
     "postal_code_lookup.json": postal_code_map,
     "address_lookup.json": address_map,
   }
 
   for filename, data in files.items():
-    filepath = os.path.join(script_dir, "../json", filename)
+    filepath = os.path.join(output_dir, filename)
 
     with open(filepath, "w", encoding="utf-8") as fp:
       json.dump(data, fp, **file_defaults)
 
-def validate_data(postal_code_map: Dict[str, PostalMapEntry], address_map: Dict[str, AddressMapEntry]) -> None:
+def validate_data(postal_code_map: dict[str, PostalMapEntry], address_map: dict[str, AddressCityMap]) -> None:
   assert postal_code_map, "Postal code map is empty"
   assert address_map, "Address map is empty"
 
