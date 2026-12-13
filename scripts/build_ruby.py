@@ -26,7 +26,7 @@ for filename in files:
 
 # Clean previous builds
 for gem in glob.glob(os.path.join(RUBY_PACKAGE, "*.gem")):
-    os.remove(gem)
+  os.remove(gem)
 
 # Build Ruby gem
 subprocess.run(
