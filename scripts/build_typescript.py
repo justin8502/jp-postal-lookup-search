@@ -41,6 +41,13 @@ else:
     check=True,
   )
 
+# Install dependencies for current platform
+subprocess.run(
+    [npm, "ci"],
+    cwd=TYPESCRIPT_PACKAGE,
+    check=True,
+)
+
 # Build npm package
 subprocess.run(
   [npm, "run", "build"],

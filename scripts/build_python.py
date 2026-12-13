@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "json")
@@ -24,6 +25,11 @@ for filename in files:
       dst.write(src.read())
 
 PYTHON_PACKAGE = os.path.join(ROOT, "packages", "python")
+
+dist = os.path.join(PYTHON_PACKAGE, "dist")
+
+if os.path.exists(dist):
+  shutil.rmtree(dist)
 
 subprocess.run(
   [sys.executable, "-m", "build", "-v"],

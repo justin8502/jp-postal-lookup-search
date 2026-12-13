@@ -1,0 +1,74 @@
+name: Scrape + Generate JSON
+
+on:
+  schedule:
+    - cron: '0 2 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install build
+
+      - name: Run fetch script
+        run: python scripts/updater.py
+
+      - name: Bump TypeScript version
+        working-directory: packages/typescript
+        run: npm version patch --no-git-tag-version
+
+      - name: Bump Python and Ruby versions
+        run: python scripts/bump_versions.py
+
+      - name: Build Python
+        run: python scripts/build_python.py
+
+      - name: Build Typescript
+        run: python scripts/build_typescript.py
+
+      - name: Build Ruby
+        run: python scripts/build_ruby.py
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/python/dist/
+
+      - name: Publish to npm
+        working-directory: packages/typescript
+        run: npm publish --access public
+
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@main
+
+      - name: Publish to RubyGems
+        working-directory: packages/ruby
+        run: gem push *.gem

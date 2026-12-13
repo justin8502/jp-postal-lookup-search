@@ -1,7 +1,10 @@
 import os
+import subprocess
+import glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "json")
+RUBY_PACKAGE = os.path.join(ROOT, "packages", "ruby")
 DESTINATION = os.path.join(
   ROOT, "packages", "ruby", "lib", "jp_postal_lookup_search", "data"
 )
@@ -20,3 +23,14 @@ for filename in files:
   with open(source_file, "rb") as src:
     with open(destination_file, "wb") as dst:
       dst.write(src.read())
+
+# Clean previous builds
+for gem in glob.glob(os.path.join(RUBY_PACKAGE, "*.gem")):
+    os.remove(gem)
+
+# Build Ruby gem
+subprocess.run(
+    ["gem", "build", "jp-postal-lookup-search.gemspec"],
+    cwd=RUBY_PACKAGE,
+    check=True,
+)
