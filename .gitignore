@@ -18,3 +18,6 @@
 /packages/ruby/.rspec_status
 /packages/ruby/lib/jp_postal_lookup_search/data/
 /packages/ruby/*.gem
+
+# build artifacts
+.github/.tmp
