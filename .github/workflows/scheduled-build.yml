@@ -64,7 +64,7 @@ jobs:
 
       - name: Publish to npm
         working-directory: packages/typescript
-        run: npm publish --access public
+        run: npm publish *.tgz --access public
 
       - name: Configure RubyGems credentials
         uses: rubygems/configure-rubygems-credentials@main
