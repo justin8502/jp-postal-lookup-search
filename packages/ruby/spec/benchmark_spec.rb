@@ -41,7 +41,7 @@ RSpec.describe "benchmark" do
       results << (runs * inputs.length) / elapsed
     end
 
-    avg = avg = results.sum / results.length
+    avg = results.sum / results.length
 
     puts format(
       "%<name>s: avg=%<avg>.0f, min=%<min>.0f, max=%<max>.0f calls/sec, %<avg_per_call>.3f µs/call",

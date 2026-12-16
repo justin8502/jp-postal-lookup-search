@@ -9,6 +9,10 @@ from jp_postal_lookup_search.find import (
   lookup_address_kana_by_postal_code,
   search_postal_code_by_address,
 )
+from jp_postal_lookup_search.utils import (
+  normalize_address,
+  normalize_postal_code,
+)
 T = TypeVar("T")
 
 def test_bulk_postal_lookup():
@@ -158,10 +162,42 @@ def benchmark_lookup_find():
                "神奈川県横浜市中区太田町", "埼玉県さいたま市大宮区宮町", "千葉県船橋市本町",
                "京都府京都市下京区真町"]
 
+  normalize_addresses = [
+    "東京都港区海岸（１、２丁目）",
+    "東京都港区海岸１丁目",
+    "東京都港区海岸２丁目",
+    "東京都港区海岸２",
+    "東京都港区海岸１",
+    "東京都港区海岸（１,２丁目）",
+    "東京都港区赤坂1丁目-10-5",
+    "東京都港区赤坂１丁目ー１０ー５",
+    "東京都港区赤坂１丁目-１０-５",
+    "東京都港区赤坂１丁目ー１０-５",
+  ]
+
+  normalize_postal_codes = [
+    "1500001",
+    "150-0001",
+    "１５００００１",
+    "１５０ー０００１",
+    "〒１５００００１",
+    "〒１５０ー０００１",
+    "〒150-0001",
+    "〒1500001",
+    "〒１５０ー0001",
+    "〒150ー０００１",
+  ]
+
   # perform 10000 postal code/part/kana lookups
   print_benchmark_tests(lookup_address_by_postal_code, postal_codes)
   print_benchmark_tests(lookup_address_parts_by_postal_code, postal_codes)
   print_benchmark_tests(lookup_address_kana_by_postal_code, postal_codes)
+
+  # perform 10000 address normalizations
+  print_benchmark_tests(normalize_address, normalize_addresses)
+
+  # perform 10000 postal code normalizations
+  print_benchmark_tests(normalize_postal_code, normalize_postal_codes)
 
   # perform 10000 searches
   print_benchmark_tests(search_postal_code_by_address, addresses)
@@ -169,6 +205,21 @@ def benchmark_lookup_find():
   # perform 10000 lookups/searches
   print_benchmark_tests(
     lambda postal_code: search_postal_code_by_address(
+      lookup_address_by_postal_code(postal_code)
+    ),
+    postal_codes,
+    name="search_postal_code_by_address + lookup_address_by_postal_code"
+  )
+
+  # Perform 10,000 searches without memoization
+  print_benchmark_tests(
+    search_postal_code_by_address.__wrapped__,
+    addresses
+  )
+
+  # Perform 10,000 lookups/searches (uncached)
+  print_benchmark_tests(
+    lambda postal_code: search_postal_code_by_address.__wrapped__(
       lookup_address_by_postal_code(postal_code)
     ),
     postal_codes,
