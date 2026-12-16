@@ -223,16 +223,33 @@ function benchmarkLookupFind() {
 };
 
 function printBenchMarkTest(func: Function, input: Array<string>) {
-  const tBenchMarkSt = performance.now();
-  for (let i = 0; i < 1000; i++) {
-    for (const postalCode of input) {
-      func(postalCode);
+  const results: number[] = [];
+
+  for (let run = 0; run < 4; run++) {
+    const tBenchMarkSt = performance.now();
+    for (let i = 0; i < 1000; i++) {
+      for (const postalCode of input) {
+        func(postalCode);
+      }
     }
+
+    const elapsed = performance.now() - tBenchMarkSt;
+    const callsPerSecond = (input.length * 1000 * 1000) / elapsed;
+    results.push(callsPerSecond);
   }
-  const tBenchMarkEnd = performance.now();
-  const elapsedMsPerCall = (tBenchMarkEnd - tBenchMarkSt) / (1000 * input.length);
-  console.log(`${func.name}: ${elapsedMsPerCall.toFixed(6)} ms/call`);
-};
+
+  const avg = results.reduce((a, b) => a + b, 0) / results.length;
+
+  console.log(
+    [
+      `${func.name}:`,
+      `avg=${avg.toFixed(0)},`,
+      `min=${Math.min(...results).toFixed(0)},`,
+      `max=${Math.max(...results).toFixed(0)} calls/sec`,
+      `avg per call=${(1_000_000 / avg).toFixed(3)} µs/call`
+    ].join(" ")
+  );
+}
 
 testBulkPostalLookup();
 testPostalLookupParts();

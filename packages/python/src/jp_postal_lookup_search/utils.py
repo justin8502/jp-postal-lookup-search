@@ -63,7 +63,7 @@ def normalize_postal_code(postal_code: str) -> str:
   postal_code = re.sub(MATCH_POSTAL_SYMBOL_REGEX, "", postal_code)
   return postal_code
 
-def normalize(address: str) -> str:
+def normalize_address(address: str) -> str:
   address = unicodedata.normalize("NFKC", address)
   address = re.sub(MATCH_COMMA_REGEX, "、", address)
   address = re.sub(MATCH_DASH_REGEX, "ー", address)
@@ -85,7 +85,7 @@ def search_special_notes(
 ) -> str | None:
   for note, query_list in special_notes.items():
     for final_key in query_list:
-      normalized_query = normalize(address[i:i+len(final_key)-len(note)])
+      normalized_query = normalize_address(address[i:i+len(final_key)-len(note)])
       if normalized_query + note == final_key:
         return final_key
   return None
@@ -105,9 +105,9 @@ def normalize_strip_fill(
 ) -> NormalizedAddress:
   # Normalize -> Fix -/(/)/[0-9]
   # Strip -> Remove ()
-  normalized_query = normalize(address_substr)
+  normalized_query = normalize_address(address_substr)
   stripped_query = strip_paren(normalized_query)
-  normalized_key = normalize(key)
+  normalized_key = normalize_address(key)
   stripped_key = strip_paren(normalized_key)
 
   return NormalizedAddress(

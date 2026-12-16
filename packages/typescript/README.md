@@ -52,10 +52,10 @@ const postalCode = searchPostalCodeByAddress("兵庫県神戸市中央区三宮�
 
 | Method / 関数 | Description / 説明 | Example / 例 | Speed / 速度 |
 |---|---|---|---|
-| `lookupAddressByPostalCode(postalCode)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookupAddressByPostalCode("6500021")` | ~2.169 µs / call |
-| `lookupAddressPartsByPostalCode(postalCode)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookupAddressPartsByPostalCode("6500021")` | ~1.977 µs / call |
-| `lookupAddressKanaByPostalCode(postalCode)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookupAddressKanaByPostalCode("6500021")` | ~1.971 µs / call |
-| `searchPostalCodeByAddress(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `searchPostalCodeByAddress("兵庫県神戸市中央区三宮町")` | ~132.369 µs / call |
+| `lookupAddressByPostalCode(postalCode)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookupAddressByPostalCode("6500021")` | ~670000 calls / sec, ~1.492 µs / call |
+| `lookupAddressPartsByPostalCode(postalCode)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookupAddressPartsByPostalCode("6500021")` | ~700000 calls / sec, ~1.424 µs / call |
+| `lookupAddressKanaByPostalCode(postalCode)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookupAddressKanaByPostalCode("6500021")` | ~670000 calls / sec, ~1.497 µs / call |
+| `searchPostalCodeByAddress(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `searchPostalCodeByAddress("兵庫県神戸市中央区三宮町")` | ~10000 calls / sec, ~99.751 µs / call |
 
 ## Usage
 
