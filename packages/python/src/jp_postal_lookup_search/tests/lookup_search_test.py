@@ -176,13 +176,27 @@ def benchmark_lookup_find():
   )
 
 def print_benchmark_tests(func: Callable[[T], object], inputs: Iterable[T], name: str | None = None):
-  t_lookup_st = time.time()
-  for _ in range(1000):
-    for input in inputs:
-      func(input)
-  t_lookup_end = time.time()
-  elapsed_ms_per_call = (t_lookup_end - t_lookup_st) / 10
-  print(f"{name or func.__name__}: {elapsed_ms_per_call:.6f} ms/call")
+  results: list[float] = []
+
+  for _ in range(4):
+    start = time.perf_counter()
+    for _ in range(1000):
+      for input in inputs:
+        func(input)
+
+    elapsed = time.perf_counter() - start
+    val = 10000 / elapsed
+    results.append(val)
+
+  avg = sum(results) / len(results)
+
+  print(
+    f"{name or func.__name__}: "
+    f"avg={avg:,.0f}, "
+    f"min={min(results):,.0f}, "
+    f"max={max(results):,.0f} calls/sec, "
+    f"avg per call={1_000_000 / avg:.3f} µs/call"
+  )
 
 if __name__ == "__main__":
   # Since most of the checks are against static values, it is possible they could fail
