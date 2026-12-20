@@ -207,32 +207,55 @@ function benchmarkLookupFind() {
                      "京都府京都市下京区真町"];
 
   // perform 10000 postal code/part/kana lookups
-  printBenchMarkTest(lookupAddressByPostalCode, postalCodes)
-  printBenchMarkTest(lookupAddressPartsByPostalCode, postalCodes)
-  printBenchMarkTest(lookupAddressKanaByPostalCode, postalCodes)
+  printBenchMarkTest(lookupAddressByPostalCode, postalCodes);
+  printBenchMarkTest(lookupAddressPartsByPostalCode, postalCodes);
+  printBenchMarkTest(lookupAddressKanaByPostalCode, postalCodes);
 
   // perform 10000 searches
-  printBenchMarkTest(searchPostalCodeByAddress, addresses)
+  printBenchMarkTest(searchPostalCodeByAddress, addresses);
+
+  // perform 10000 searches (not cached)
+  const searchPostalCodeByAddressNoCache = (address: string) => {
+    searchPostalCodeByAddress(address, { caching: false });
+  };
+  printBenchMarkTest(searchPostalCodeByAddressNoCache, addresses);
 
   // perform 10000 lookups/searches
   const lookupAddressByPostalCodeSearch = (postalCode: string) => {
     const lookupAddress = lookupAddressByPostalCode(postalCode);
     searchPostalCodeByAddress(lookupAddress)
-  }
-  printBenchMarkTest(lookupAddressByPostalCodeSearch, postalCodes)
+  };
+  printBenchMarkTest(lookupAddressByPostalCodeSearch, postalCodes);
 };
 
 function printBenchMarkTest(func: Function, input: Array<string>) {
-  const tBenchMarkSt = performance.now();
-  for (let i = 0; i < 1000; i++) {
-    for (const postalCode of input) {
-      func(postalCode);
+  const results: number[] = [];
+
+  for (let run = 0; run < 4; run++) {
+    const tBenchMarkSt = performance.now();
+    for (let i = 0; i < 1000; i++) {
+      for (const postalCode of input) {
+        func(postalCode);
+      }
     }
+
+    const elapsed = performance.now() - tBenchMarkSt;
+    const callsPerSecond = (input.length * 1000 * 1000) / elapsed;
+    results.push(callsPerSecond);
   }
-  const tBenchMarkEnd = performance.now();
-  const elapsedMsPerCall = (tBenchMarkEnd - tBenchMarkSt) / (1000 * input.length);
-  console.log(`${func.name}: ${elapsedMsPerCall.toFixed(6)} ms/call`);
-};
+
+  const avg = results.reduce((a, b) => a + b, 0) / results.length;
+
+  console.log(
+    [
+      `${func.name}:`,
+      `avg=${avg.toFixed(0)},`,
+      `min=${Math.min(...results).toFixed(0)},`,
+      `max=${Math.max(...results).toFixed(0)} calls/sec`,
+      `avg per call=${(1_000_000 / avg).toFixed(3)} µs/call`
+    ].join(" ")
+  );
+}
 
 testBulkPostalLookup();
 testPostalLookupParts();

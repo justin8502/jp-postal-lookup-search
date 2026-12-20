@@ -18,6 +18,7 @@ from .utils import (
   split_postal_address,
   search_prefecture,
 )
+from functools import lru_cache
 
 def lookup_address_by_postal_code(postal_code: str) -> str:
   postal_code = normalize_postal_code(postal_code)
@@ -92,6 +93,7 @@ def lookup_address_kana_by_postal_code(postal_code: str) -> str:
   _city, _town, city_kana, town_kana = raw_city_town.split("|")
   return pref_kana + city_kana + town_kana
 
+@lru_cache(maxsize=10_000)
 def search_postal_code_by_address(address: str) -> str:
   query_map = address_map
   i = 0

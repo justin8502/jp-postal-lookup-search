@@ -27,19 +27,29 @@ RSpec.describe "benchmark" do
   end
 
   def print_benchmark_tests(name, inputs, runs: 1_000, &block)
-    elapsed = Benchmark.realtime do
-      runs.times do
-        inputs.each do |input|
-          block.call(input)
+    results = []
+
+    4.times do
+      elapsed = Benchmark.realtime do
+        runs.times do
+          inputs.each do |input|
+            block.call(input)
+          end
         end
       end
+
+      results << (runs * inputs.length) / elapsed
     end
 
-    elapsed_ms_per_call = elapsed * 1_000 / (runs * inputs.length)
+    avg = results.sum / results.length
+
     puts format(
-      "%<name>s: %<elapsed_ms_per_call>.6f ms/call",
+      "%<name>s: avg=%<avg>.0f, min=%<min>.0f, max=%<max>.0f calls/sec, %<avg_per_call>.3f µs/call",
       name: name,
-      elapsed_ms_per_call: elapsed_ms_per_call
+      avg: avg,
+      min: results.min,
+      max: results.max,
+      avg_per_call: 1_000_000 / avg
     )
   end
 
@@ -84,6 +94,19 @@ RSpec.describe "benchmark" do
       ) do |address|
         JpPostalLookupSearch.search_postal_code_by_address(address)
       end
+    end
+  end
+
+  context "with search_postal_code_by_address" do
+    it "performs 10000 search_postal_code_by_address calls without caching" do
+      JpPostalLookupSearch.cache_enabled = false
+      print_benchmark_tests(
+        "search_postal_code_by_address",
+        addresses
+      ) do |address|
+        JpPostalLookupSearch.search_postal_code_by_address(address)
+      end
+      JpPostalLookupSearch.cache_enabled = true
     end
   end
 end

@@ -39,12 +39,13 @@ JpPostalLookupSearch.search_postal_code_by_address("北海道札幌市中央区�
 
 ## Methods
 
-| Method / 関数 | Description / 説明 | Example / 例 | Speed / 速度 |
-|---|---|---|---|
-| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_by_postal_code("6500021")` | ~8.993 µs / call |
-| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_parts_by_postal_code("6500021")` | ~5.062 µs / call |
-| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `JpPostalLookupSearch.lookup_address_kana_by_postal_code("6500021")` | ~4.142 µs / call |
-| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~644.589 µs / call |
+| Method / 関数 | Description / 説明 | Example / 例 | Avg calls per sec / 平均（回/秒） | Avg µs per call / 平均（µs/回） |
+|---|---|---|---:|---:|
+| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_by_postal_code("6500021")` | ~230,000 | ~4.309 |
+| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_parts_by_postal_code("6500021")` | ~230,000 | ~4.388 |
+| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `JpPostalLookupSearch.lookup_address_kana_by_postal_code("6500021")` | ~220,000 | ~4.480 |
+| `search_postal_code_by_address(address)` cached | Matches address to a postal code, with caching / 住所から郵便番号を検索します。（キャッシュ有効） | `JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~1,859,800 | ~0.538 |
+| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~1,600 | ~619.101 |
 
 ## Usage
 
@@ -57,6 +58,13 @@ Importing methods & PostalAddress class
 require "jp_postal_lookup_search"
 ```
 
+Use the following methods to normalize postal codes and addresses.
+```rb
+JpPostalLookupSearch.normalize_postal_code("〒150-0001")
+# 1500001
+JpPostalLookupSearch.normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
+```
 In addition to the packaged methods, this package also exposes a PostalAddress class 
 that can be used to manage prefecture/city/town information. 
 
@@ -113,6 +121,14 @@ gem install jp_postal_lookup_search
 関数および PostalAddress クラスのインポート
 ```rb
 require "jp_postal_lookup_search"
+```
+
+郵便番号と住所の正規化には、以下のメソッドを使用できます。
+```rb
+JpPostalLookupSearch.normalize_postal_code("〒150-0001")
+# 1500001
+JpPostalLookupSearch.normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
 ```
 
 メソッドに加えて、PostalAddressで都道府県・市区町村・町域など情報を取得・調整できます。

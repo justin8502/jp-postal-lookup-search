@@ -100,9 +100,9 @@ class PostalAddress:
     self._postal_code = postal_code
 
   def reload(self, keep_custom: bool = True):
-    normalized_address = normalize_postal_code(self.postal_code)
-    if re.fullmatch(MATCH_7_DIGITS, normalized_address):
-      self._init_from_postal_code(normalized_address)
+    normalized_postal_code = normalize_postal_code(self.postal_code)
+    if re.fullmatch(MATCH_7_DIGITS, normalized_postal_code):
+      self._init_from_postal_code(normalized_postal_code)
     else:
       self._init_from_address(self.pref + self.city + self.town)
     if not keep_custom:
@@ -122,9 +122,9 @@ class PostalAddress:
     postal_code: str,
     keep_custom: bool = True
   ):
-    normalized_address = normalize_postal_code(postal_code)
-    if not re.fullmatch(MATCH_7_DIGITS, normalized_address): return
-    self._init_from_postal_code(normalized_address)
+    normalized_postal_code = normalize_postal_code(postal_code)
+    if not re.fullmatch(MATCH_7_DIGITS, normalized_postal_code): return
+    self._init_from_postal_code(normalized_postal_code)
     if not keep_custom:
       self.update_custom({})
 

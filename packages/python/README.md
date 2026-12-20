@@ -58,12 +58,13 @@ search_postal_code_by_address("北海道札幌市中央区北一条西９丁目"
 
 ## Methods
 
-| Method / 関数 | Description / 説明 | Example / 例 | Speed / 速度 |
-|---|---|---|---|
-| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookup_address_by_postal_code("6500021")` | ~2.031 µs / call |
-| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookup_address_parts_by_postal_code("6500021")` | ~2.228 µs / call |
-| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookup_address_kana_by_postal_code("6500021")` | ~1.947 µs / call |
-| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~313.507 µs / call |
+| Method / 関数 | Description / 説明 | Example / 例 | Avg calls per sec / 平均（回/秒） | Avg µs per call / 平均（µs/回） |
+|---|---|---|---:|---:|
+| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookup_address_by_postal_code("6500021")` | ~560,000 | ~1.863 |
+| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookup_address_parts_by_postal_code("6500021")` | ~500,000 | ~2.014 |
+| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookup_address_kana_by_postal_code("6500021")` | ~560,000 | ~1.788 |
+| `search_postal_code_by_address(address)` cached | Matches address to a postal code, with caching / 住所から郵便番号を検索します。（キャッシュ有効） | `search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~18,000,000 | ~0.054 |
+| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~3,100 | ~349.097 |
 
 ## Usage
 
@@ -78,8 +79,18 @@ from jp_postal_lookup_search import (
   lookup_address_parts_by_postal_code,
   lookup_address_kana_by_postal_code,
   search_postal_code_by_address,
+  normalize_address,
+  normalize_postal_code,
   PostalAddress,
 )
+```
+
+Use the following methods to normalize postal codes and addresses.
+```py
+normalize_postal_code("〒150-0001")
+# 1500001
+normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
 ```
 
 In addition to the packaged methods, this package also exposes a PostalAddress class 
@@ -146,6 +157,14 @@ from jp_postal_lookup_search import (
 )
 ```
 
+郵便番号と住所の正規化には、以下のメソッドを使用できます。
+```py
+normalize_postal_code("〒150-0001")
+# 1500001
+normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
+```
+
 メソッドに加えて、PostalAddressで都道府県・市区町村・町域など情報を取得・調整できます。
 
 ```py
@@ -192,6 +211,14 @@ location_en_kana.kana
 # Tokyo-To Taito-Ku Asakusa 2 Chome-3-1
 ```
 
+## Caching
+
+Caching is enabled by default to speed up search. (functools lru_cache)
+
+---
+
+キャッシュはデフォルトで有効です（functoolsのlru_cache）。
+
 ## Development
 
 The development of this project is guided by 4 principles:
@@ -210,4 +237,4 @@ The development of this project is guided by 4 principles:
 
 ## Future Goals
 
-EN Translations, Github Actions Automatic Update/Build
+EN Translations
