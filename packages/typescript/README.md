@@ -71,6 +71,8 @@ import {
   lookupAddressPartsByPostalCode,
   lookupAddressKanaByPostalCode,
   searchPostalCodeByAddress,
+  normalizeAddress,
+  normalizePostalCode,
   PostalAddress
 } from 'jp-postal-lookup-search';
 ```
@@ -108,6 +110,14 @@ const [postalCode, setPostalCode] = useState(
 useEffect(() => {
   setPostalCode(searchPostalCodeByAddress(address));
 }, [address]);
+```
+
+Use the following methods to normalize postal codes and addresses.
+```ts
+normalizePostalCode("〒150-0001")
+// 1500001
+normalizeAddress("東京都港区赤坂1丁目10-5")
+// 東京都港区赤坂1丁目10ー5
 ```
 
 In addition to the packaged methods, this package also exposes a PostalAddress class 
@@ -200,6 +210,14 @@ const [postalCode, setPostalCode] = useState(
 useEffect(() => {
   setPostalCode(searchPostalCodeByAddress(address));
 }, [address]);
+```
+
+郵便番号と住所の正規化には、以下のメソッドを使用できます。
+```ts
+normalizePostalCode("〒150-0001")
+// 1500001
+normalizeAddress("東京都港区赤坂1丁目10-5")
+// 東京都港区赤坂1丁目10ー5
 ```
 
 メソッドに加えて、PostalAddressで都道府県・市区町村・町域など情報を取得・調整できます。

@@ -79,8 +79,18 @@ from jp_postal_lookup_search import (
   lookup_address_parts_by_postal_code,
   lookup_address_kana_by_postal_code,
   search_postal_code_by_address,
+  normalize_address,
+  normalize_postal_code,
   PostalAddress,
 )
+```
+
+Use the following methods to normalize postal codes and addresses.
+```py
+normalize_postal_code("〒150-0001")
+# 1500001
+normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
 ```
 
 In addition to the packaged methods, this package also exposes a PostalAddress class 
@@ -145,6 +155,14 @@ from jp_postal_lookup_search import (
   search_postal_code_by_address,
   PostalAddress,
 )
+```
+
+郵便番号と住所の正規化には、以下のメソッドを使用できます。
+```py
+normalize_postal_code("〒150-0001")
+# 1500001
+normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
 ```
 
 メソッドに加えて、PostalAddressで都道府県・市区町村・町域など情報を取得・調整できます。

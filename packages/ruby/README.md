@@ -58,6 +58,13 @@ Importing methods & PostalAddress class
 require "jp_postal_lookup_search"
 ```
 
+Use the following methods to normalize postal codes and addresses.
+```rb
+JpPostalLookupSearch.normalize_postal_code("〒150-0001")
+# 1500001
+JpPostalLookupSearch.normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
+```
 In addition to the packaged methods, this package also exposes a PostalAddress class 
 that can be used to manage prefecture/city/town information. 
 
@@ -114,6 +121,14 @@ gem install jp_postal_lookup_search
 関数および PostalAddress クラスのインポート
 ```rb
 require "jp_postal_lookup_search"
+```
+
+郵便番号と住所の正規化には、以下のメソッドを使用できます。
+```rb
+JpPostalLookupSearch.normalize_postal_code("〒150-0001")
+# 1500001
+JpPostalLookupSearch.normalize_address("東京都港区赤坂1丁目10-5")
+# 東京都港区赤坂1丁目10ー5
 ```
 
 メソッドに加えて、PostalAddressで都道府県・市区町村・町域など情報を取得・調整できます。

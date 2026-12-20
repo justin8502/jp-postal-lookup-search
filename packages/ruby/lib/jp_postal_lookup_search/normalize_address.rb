@@ -4,7 +4,7 @@
 module JpPostalLookupSearch
   class << self
     def normalize_address(address)
-      Utils.normalize_address(address)
+      Utils.normalize(address)
     end
   end
 end
