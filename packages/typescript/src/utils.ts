@@ -102,7 +102,7 @@ export function normalizePostalCode(postalCode: string): string {
   return postalCode;
 };
 
-export function normalize(address: string): string {
+export function normalizeAddress(address: string): string {
   address = address.normalize("NFKC");
   address = address.replace(MATCH_COMMA_REGEX, "、");
   address = address.replace(MATCH_DASH_REGEX, "ー");
@@ -133,7 +133,7 @@ export function searchSpecialNotes(
       const targetAddrSt = i;
       const targetAddrEnd = i + (finalKey.length || 0) - (note?.length || 0);
       const addresSubStr = substringUnicode(address, targetAddrSt, targetAddrEnd);
-      const normalizedQuery = normalize(addresSubStr);
+      const normalizedQuery = normalizeAddress(addresSubStr);
       if (normalizedQuery + note === finalKey) {
         return finalKey;
       }
@@ -162,9 +162,9 @@ export function normalizeStripFill(
 ): NormalizedAddress {
   // Normalize -> Fix -/(/)/[0-9]
   // Strip -> Remove ()
-  const normalizedQuery = normalize(addressSubStr);
+  const normalizedQuery = normalizeAddress(addressSubStr);
   const strippedQuery = stripParen(normalizedQuery);
-  const normalizedKey = normalize(key);
+  const normalizedKey = normalizeAddress(key);
   const strippedKey = stripParen(normalizedKey);
 
   return {

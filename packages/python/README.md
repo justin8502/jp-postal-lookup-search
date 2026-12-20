@@ -60,11 +60,11 @@ search_postal_code_by_address("北海道札幌市中央区北一条西９丁目"
 
 | Method / 関数 | Description / 説明 | Example / 例 | Avg calls per sec / 平均（回/秒） | Avg µs per call / 平均（µs/回） |
 |---|---|---|---:|---:|
-| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookup_address_by_postal_code("6500021")` | ~560000 | ~1.863 |
-| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookup_address_parts_by_postal_code("6500021")` | ~500000 | ~2.014 |
-| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookup_address_kana_by_postal_code("6500021")` | ~560000 | ~1.788 |
-| `search_postal_code_by_address(address)` cached | Matches address to a postal code, with caching / 住所から郵便番号を検索します。（キャッシュ有効） | `search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~18000000 | ~0.054 |
-| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~3100 | ~349.097 |
+| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookup_address_by_postal_code("6500021")` | ~560,000 | ~1.863 |
+| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookup_address_parts_by_postal_code("6500021")` | ~500,000 | ~2.014 |
+| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookup_address_kana_by_postal_code("6500021")` | ~560,000 | ~1.788 |
+| `search_postal_code_by_address(address)` cached | Matches address to a postal code, with caching / 住所から郵便番号を検索します。（キャッシュ有効） | `search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~18,000,000 | ~0.054 |
+| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~3,100 | ~349.097 |
 
 ## Usage
 

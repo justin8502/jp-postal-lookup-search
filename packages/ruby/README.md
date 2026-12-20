@@ -39,12 +39,13 @@ JpPostalLookupSearch.search_postal_code_by_address("北海道札幌市中央区�
 
 ## Methods
 
-| Method / 関数 | Description / 説明 | Example / 例 | Speed / 速度 |
-|---|---|---|---|
-| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_by_postal_code("6500021")` | ~230000 calls / sec, ~4.309 µs / call |
-| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_parts_by_postal_code("6500021")` | ~230000 calls / sec, ~4.388 µs / call |
-| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `JpPostalLookupSearch.lookup_address_kana_by_postal_code("6500021")` | ~220000 calls / sec, ~4.480 µs / call |
-| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~1600 calls / sec, ~619.101 µs / call |
+| Method / 関数 | Description / 説明 | Example / 例 | Avg calls per sec / 平均（回/秒） | Avg µs per call / 平均（µs/回） |
+|---|---|---|---:|---:|
+| `lookup_address_by_postal_code(postal_code)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_by_postal_code("6500021")` | ~230,000 | ~4.309 |
+| `lookup_address_parts_by_postal_code(postal_code)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `JpPostalLookupSearch.lookup_address_parts_by_postal_code("6500021")` | ~230,000 | ~4.388 |
+| `lookup_address_kana_by_postal_code(postal_code)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `JpPostalLookupSearch.lookup_address_kana_by_postal_code("6500021")` | ~220,000 | ~4.480 |
+| `search_postal_code_by_address(address)` cached | Matches address to a postal code, with caching / 住所から郵便番号を検索します。（キャッシュ有効） | `JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~1,859,800 | ~0.538 |
+| `search_postal_code_by_address(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `JpPostalLookupSearch.search_postal_code_by_address("兵庫県神戸市中央区三宮町")` | ~1,600 | ~619.101 |
 
 ## Usage
 

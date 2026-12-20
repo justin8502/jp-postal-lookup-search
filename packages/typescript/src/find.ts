@@ -14,6 +14,8 @@ import {
   searchTown,
 } from "./utils";
 
+const addressLookupCache = new Map<string, string>();
+
 export function lookupAddressByPostalCode(postalCode: string): string {
   const normalizedPostalCode = normalizePostalCode(postalCode);
   const [prefectureCode, cityTownCode] = splitPostalAddress(normalizedPostalCode);
@@ -105,7 +107,12 @@ export function lookupAddressKanaByPostalCode(postalCode: string): string {
   return prefKana + cityKana + townKana;
 }
 
-export function searchPostalCodeByAddress(address: string): string {
+export function searchPostalCodeByAddress(address: string, { caching = true }: { caching?: boolean } = {}): string {
+  if (caching) {
+    const cachedResult = addressLookupCache.get(address);
+    if (cachedResult !== undefined) return cachedResult;
+  }
+
   const queryMap = addressLookupData;
   let index = 0;
 
@@ -124,6 +131,10 @@ export function searchPostalCodeByAddress(address: string): string {
   const townResult = searchTown(index, townMap, address);
   const townQueryMapResult = townMap[townResult.key || ""];
   index = townResult.i;
-  if (townResult.completed && townResult.key && townQueryMapResult) return townQueryMapResult;
+  if (townResult.completed && townResult.key && townQueryMapResult) {
+    if (caching) addressLookupCache.set(address, townQueryMapResult);
+    return townQueryMapResult;
+  }
+
   return SEARCH_FAILED_TOWN;
 };

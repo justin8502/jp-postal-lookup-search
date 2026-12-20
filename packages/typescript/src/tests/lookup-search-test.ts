@@ -207,19 +207,25 @@ function benchmarkLookupFind() {
                      "京都府京都市下京区真町"];
 
   // perform 10000 postal code/part/kana lookups
-  printBenchMarkTest(lookupAddressByPostalCode, postalCodes)
-  printBenchMarkTest(lookupAddressPartsByPostalCode, postalCodes)
-  printBenchMarkTest(lookupAddressKanaByPostalCode, postalCodes)
+  printBenchMarkTest(lookupAddressByPostalCode, postalCodes);
+  printBenchMarkTest(lookupAddressPartsByPostalCode, postalCodes);
+  printBenchMarkTest(lookupAddressKanaByPostalCode, postalCodes);
 
   // perform 10000 searches
-  printBenchMarkTest(searchPostalCodeByAddress, addresses)
+  printBenchMarkTest(searchPostalCodeByAddress, addresses);
+
+  // perform 10000 searches (not cached)
+  const searchPostalCodeByAddressNoCache = (address: string) => {
+    searchPostalCodeByAddress(address, { caching: false });
+  };
+  printBenchMarkTest(searchPostalCodeByAddressNoCache, addresses);
 
   // perform 10000 lookups/searches
   const lookupAddressByPostalCodeSearch = (postalCode: string) => {
     const lookupAddress = lookupAddressByPostalCode(postalCode);
     searchPostalCodeByAddress(lookupAddress)
-  }
-  printBenchMarkTest(lookupAddressByPostalCodeSearch, postalCodes)
+  };
+  printBenchMarkTest(lookupAddressByPostalCodeSearch, postalCodes);
 };
 
 function printBenchMarkTest(func: Function, input: Array<string>) {

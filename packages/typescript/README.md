@@ -50,12 +50,13 @@ const postalCode = searchPostalCodeByAddress("兵庫県神戸市中央区三宮�
 
 ## Methods
 
-| Method / 関数 | Description / 説明 | Example / 例 | Speed / 速度 |
-|---|---|---|---|
-| `lookupAddressByPostalCode(postalCode)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookupAddressByPostalCode("6500021")` | ~670000 calls / sec, ~1.492 µs / call |
-| `lookupAddressPartsByPostalCode(postalCode)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookupAddressPartsByPostalCode("6500021")` | ~700000 calls / sec, ~1.424 µs / call |
-| `lookupAddressKanaByPostalCode(postalCode)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookupAddressKanaByPostalCode("6500021")` | ~670000 calls / sec, ~1.497 µs / call |
-| `searchPostalCodeByAddress(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `searchPostalCodeByAddress("兵庫県神戸市中央区三宮町")` | ~10000 calls / sec, ~99.751 µs / call |
+| Method / 関数 | Description / 説明 | Example / 例 | Avg calls per sec / 平均（回/秒） | Avg µs per call / 平均（µs/回） |
+|---|---|---|---:|---:|
+| `lookupAddressByPostalCode(postalCode)` | Looks up address associated with postal code / 郵便番号から住所を検索します。 | `lookupAddressByPostalCode("6500021")` | ~670,000 | ~1.492 |
+| `lookupAddressPartsByPostalCode(postalCode)` | Looks up address associated with postal code and returns object with properties / 郵便番号から住所を検索します。 | `lookupAddressPartsByPostalCode("6500021")` | ~700,000 | ~1.424 |
+| `lookupAddressKanaByPostalCode(postalCode)` | Looks up address (in kana) associated with postal code / 郵便番号から住所のカナ表記を検索します。 | `lookupAddressKanaByPostalCode("6500021")` | ~670,000 | ~1.497 |
+| `searchPostalCodeByAddress(address)` cached | Matches address to a postal code, with caching / 住所から郵便番号を検索します。（キャッシュ有効） | `searchPostalCodeByAddress("兵庫県神戸市中央区三宮町")` | ~14,925,000 | ~0.067 |
+| `searchPostalCodeByAddress(address)` | Matches address to a postal code / 住所から郵便番号を検索します。 | `searchPostalCodeByAddress("兵庫県神戸市中央区三宮町")` | ~10,000 | ~99.751 |
 
 ## Usage
 
