@@ -2,8 +2,28 @@
 
 # This module defines the top-level search_postal_code_by_address function.
 module JpPostalLookupSearch
+  @cache = {}
+  @cache_enabled = true
+
   class << self
+    attr_accessor :cache_enabled
+
     def search_postal_code_by_address(address)
+      return perform_search(address) unless cache_enabled
+
+      cache_key = address.strip
+      return @cache[cache_key] if @cache.key?(cache_key)
+
+      @cache[cache_key] = perform_search(cache_key)
+    end
+
+    def clear_cache!
+      @cache.clear
+    end
+
+    private
+
+    def perform_search(address)
       pref_map = Data::ADDRESS_MAP
       idx = 0
 

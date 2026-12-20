@@ -96,4 +96,16 @@ RSpec.describe "benchmark" do
       end
     end
   end
+
+  context "with search_postal_code_by_address" do
+    it "performs 10000 search_postal_code_by_address calls without caching" do
+      JpPostalLookupSearch.cache_enabled = false
+      print_benchmark_tests(
+        "search_postal_code_by_address",
+        addresses
+      ) do |address|
+        JpPostalLookupSearch.search_postal_code_by_address(address)
+      end
+    end
+  end
 end
