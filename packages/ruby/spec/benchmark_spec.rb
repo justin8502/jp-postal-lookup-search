@@ -106,6 +106,7 @@ RSpec.describe "benchmark" do
       ) do |address|
         JpPostalLookupSearch.search_postal_code_by_address(address)
       end
+      JpPostalLookupSearch.cache_enabled = true
     end
   end
 end

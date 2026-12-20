@@ -136,5 +136,6 @@ export function searchPostalCodeByAddress(address: string, { caching = true }: {
     return townQueryMapResult;
   }
 
+  if (caching) addressLookupCache.set(address, SEARCH_FAILED_TOWN);
   return SEARCH_FAILED_TOWN;
 };

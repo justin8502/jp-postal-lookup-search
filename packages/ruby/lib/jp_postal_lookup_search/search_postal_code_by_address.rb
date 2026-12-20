@@ -11,10 +11,9 @@ module JpPostalLookupSearch
     def search_postal_code_by_address(address)
       return perform_search(address) unless cache_enabled
 
-      cache_key = address.strip
-      return @cache[cache_key] if @cache.key?(cache_key)
+      return @cache[address] if @cache.key?(address)
 
-      @cache[cache_key] = perform_search(cache_key)
+      @cache[address] = perform_search(address)
     end
 
     def clear_cache!
