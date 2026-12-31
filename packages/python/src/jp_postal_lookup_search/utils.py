@@ -75,6 +75,11 @@ def normalize_en_address(address: str) -> str:
   address = re.sub(MATCH_DASH_REGEX, "-", address)
   return address.title()
 
+def normalize_en_part(part: str) -> str:
+  part = normalize_en_address(part)
+  part = re.sub(" ", "-", part)
+  return part.title()
+
 def split_postal_address(address: str) -> tuple[str, str]:
   return address[0:PREFECTURE_DIGITS], address[PREFECTURE_DIGITS:]
 
