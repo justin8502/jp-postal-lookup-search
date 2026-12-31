@@ -113,6 +113,34 @@ def extract_row(
   towns = cities.setdefault(city_name, {})
   towns[recombined_town_key] = postal_code
 
+def extract_en_row(
+  row: list[str],
+  postal_code_map: dict[str, PostalMapEntry],
+  address_map: dict[str, AddressCityMap]) -> None:
+  (
+    postal_code,
+    prefecture_name,
+    city_name,
+    town_name,
+    prefecture_en,
+    city_en,
+    town_en,
+  ) = row
+
+  prefecture_code, city_town_code = split_postal_address(postal_code)
+  current_entry = postal_code_map[prefecture_code][city_town_code]
+
+  if len(postal_code_map[prefecture_code]["prefecture"].split("|")) != 3:
+    postal_code_map[prefecture_code]["prefecture"] = (
+        f'{postal_code_map[prefecture_code]["prefecture"]}|{prefecture_en}'
+    )
+
+
+  if len(postal_code_map[prefecture_code][city_town_code].split("|")) != 6:
+    postal_code_map[prefecture_code][city_town_code] = (
+      f"{current_entry}|{city_en}|{town_en}"
+    )
+
 def fetch_and_populate_maps() -> tuple[
   dict[str, PostalMapEntry],
   dict[str, AddressCityMap]
@@ -128,6 +156,16 @@ def fetch_and_populate_maps() -> tuple[
     csvreader = csv.reader(jp_encoded_file)
     for row in csvreader:
       extract_row(row, postal_code_map, address_map)
+
+  ken_all_rome_url = get('https://www.post.japanpost.jp/service/search/zipcode/download/roman/KEN_ALL_ROME.zip')
+  zip_file = ZipFile(BytesIO(ken_all_rome_url.content))
+  files = zip_file.namelist()
+  with zip_file.open(files[0], 'r') as raw_content:
+    jp_encoded_file = TextIOWrapper(raw_content, encoding='cp932', newline='')
+    csvreader = csv.reader(jp_encoded_file)
+    for row in csvreader:
+      # print(row)
+      extract_en_row(row, postal_code_map, address_map)
 
   return postal_code_map, address_map
 
@@ -174,9 +212,9 @@ def validate_data(postal_code_map: dict[str, PostalMapEntry], address_map: dict[
   ]
 
   postal_code_map_tests = {
-    "1050022": "東京都|ﾄｳｷｮｳﾄ",
-    "9030129": "沖縄県|ｵｷﾅﾜｹﾝ",
-    "0700034": "北海道|ﾎｯｶｲﾄﾞｳ"
+    "1050022": "東京都|ﾄｳｷｮｳﾄ|TOKYO TO",
+    "9030129": "沖縄県|ｵｷﾅﾜｹﾝ|OKINAWA KEN",
+    "0700034": "北海道|ﾎｯｶｲﾄﾞｳ|HOKKAIDO"
   }
 
   assert set(prefectures) == set(address_map.keys()), "Prefecture keys do not match"

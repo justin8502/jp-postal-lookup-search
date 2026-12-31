@@ -1,6 +1,6 @@
 """This module defines project-level constants."""
 
-from .types import SpecialNotes
+from .postal_types import SpecialNotes
 
 EXCLUSION_TEXT = "を除く"
 NOT_LISTED_BELOW_TEXT = "以下に掲載がない場合"

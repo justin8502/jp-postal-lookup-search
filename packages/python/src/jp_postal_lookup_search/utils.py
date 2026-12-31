@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from .types import NormalizedAddress, PrefMap, CityMap, TownMap, SearchReturn, SpecialNotes
+from .postal_types import NormalizedAddress, PrefMap, CityMap, TownMap, SearchReturn, SpecialNotes
 from .constants import (
   BUILDINGS_AFTER_EXCLUDED,
   EXCLUSION_TEXT,
@@ -68,6 +68,12 @@ def normalize_address(address: str) -> str:
   address = re.sub(MATCH_COMMA_REGEX, "、", address)
   address = re.sub(MATCH_DASH_REGEX, "ー", address)
   return address
+
+def normalize_en_address(address: str) -> str:
+  address = unicodedata.normalize("NFKC", address)
+  address = re.sub(MATCH_COMMA_REGEX, ",", address)
+  address = re.sub(MATCH_DASH_REGEX, "-", address)
+  return address.title()
 
 def split_postal_address(address: str) -> tuple[str, str]:
   return address[0:PREFECTURE_DIGITS], address[PREFECTURE_DIGITS:]

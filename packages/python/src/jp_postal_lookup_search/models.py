@@ -4,7 +4,7 @@ import re
 from typing import Any
 import warnings
 
-from .types import PostalAddressCustom
+from .postal_types import PostalAddressCustom
 from .constants import MATCH_7_DIGITS, SEARCH_FAILED_CITY, SEARCH_FAILED_PREFECTURE, SEARCH_FAILED_TOWN
 from .data import postal_code_map, address_map
 from .utils import (
