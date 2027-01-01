@@ -7,6 +7,7 @@ from jp_postal_lookup_search.find import (
   lookup_address_by_postal_code,
   lookup_address_parts_by_postal_code,
   lookup_address_kana_by_postal_code,
+  lookup_address_en_by_postal_code,
   search_postal_code_by_address,
 )
 from jp_postal_lookup_search.utils import (
@@ -252,6 +253,7 @@ def print_benchmark_tests(func: Callable[[T], object], inputs: Iterable[T], name
 if __name__ == "__main__":
   # Since most of the checks are against static values, it is possible they could fail
   # if the dataset is updated. However, it is still a good benchmark.
+  print(lookup_address_en_by_postal_code("1110041"))
   test_bulk_postal_lookup()
   test_postal_lookup_parts()
   test_postal_lookup_kana()

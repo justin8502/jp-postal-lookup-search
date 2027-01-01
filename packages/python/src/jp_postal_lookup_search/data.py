@@ -4,7 +4,7 @@ import json
 from importlib.resources import files
 from typing import cast
 
-from .types import AddressMap, PostalCodeMap
+from .postal_types import AddressMap, PostalCodeMap
 
 def _as_dict(data: object) -> dict[object, object]:
   if not isinstance(data, dict):

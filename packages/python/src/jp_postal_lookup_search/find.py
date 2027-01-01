@@ -9,10 +9,11 @@ from .constants import (
   SEARCH_FAILED_PREFECTURE,
   SEARCH_FAILED_TOWN
 )
-from .types import AddressParts
+from .postal_types import AddressParts
 from .data import postal_code_map, address_map
 from .utils import (
   normalize_postal_code,
+  normalize_en_address,
   search_city,
   search_town,
   split_postal_address,
@@ -34,8 +35,8 @@ def lookup_address_by_postal_code(postal_code: str) -> str:
   if raw_pref is None or raw_city_town is None:
     return CITY_TOWN_NOT_FOUND
 
-  pref, _pref_kana = raw_pref.split("|")
-  city, town, _city_kana, _town_kana = raw_city_town.split("|")
+  pref, _pref_kana, _pref_en = raw_pref.split("|")
+  city, town, _city_kana, _town_kana, _city_en, _town_en = raw_city_town.split("|")
   return pref + city + town
 
 def lookup_address_parts_by_postal_code(postal_code: str) -> AddressParts:
@@ -60,14 +61,14 @@ def lookup_address_parts_by_postal_code(postal_code: str) -> AddressParts:
   if raw_pref is None:
     return address_parts
 
-  pref, pref_kana = raw_pref.split("|")
+  pref, pref_kana, _pref_en = raw_pref.split("|")
   address_parts["pref"] = pref
   address_parts["pref_kana"] = pref_kana
 
   if raw_city_town is None:
     return address_parts
 
-  city, town, city_kana, town_kana = raw_city_town.split("|")
+  city, town, city_kana, town_kana, _city_en, _town_en = raw_city_town.split("|")
   address_parts["city"] = city
   address_parts["city_kana"] = city_kana
   address_parts["town"] = town
@@ -89,9 +90,27 @@ def lookup_address_kana_by_postal_code(postal_code: str) -> str:
   if raw_pref is None or raw_city_town is None:
     return CITY_TOWN_NOT_FOUND
 
-  _pref, pref_kana = raw_pref.split("|")
-  _city, _town, city_kana, town_kana = raw_city_town.split("|")
+  _pref, pref_kana, _pref_en = raw_pref.split("|")
+  _city, _town, city_kana, town_kana, _city_en, _town_en = raw_city_town.split("|")
   return pref_kana + city_kana + town_kana
+
+def lookup_address_en_by_postal_code(postal_code: str) -> str:
+  postal_code = normalize_postal_code(postal_code)
+  prefecture_code, city_town_code = split_postal_address(postal_code)
+  prefecture_data = postal_code_map.get(prefecture_code)
+  
+  if prefecture_data is None:
+      return PREFECTURE_NOT_FOUND
+
+  raw_pref: str | None = prefecture_data.get("prefecture")
+  raw_city_town: str | None = prefecture_data.get(city_town_code)
+
+  if raw_pref is None or raw_city_town is None:
+    return CITY_TOWN_NOT_FOUND
+
+  _pref, _pref_kana, pref_en = raw_pref.split("|")
+  _city, _town, _city_kana, _town_kana, city_en, town_en = raw_city_town.split("|")
+  return normalize_en_address(pref_en + ", " + city_en + ", " + town_en)
 
 @lru_cache(maxsize=10_000)
 def search_postal_code_by_address(address: str) -> str:

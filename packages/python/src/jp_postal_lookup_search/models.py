@@ -4,11 +4,12 @@ import re
 from typing import Any
 import warnings
 
-from .types import PostalAddressCustom
+from .postal_types import PostalAddressCustom
 from .constants import MATCH_7_DIGITS, SEARCH_FAILED_CITY, SEARCH_FAILED_PREFECTURE, SEARCH_FAILED_TOWN
 from .data import postal_code_map, address_map
 from .utils import (
   normalize_postal_code,
+  normalize_en_part,
   search_city,
   search_prefecture,
   search_town,
@@ -55,6 +56,31 @@ class PostalAddress:
     )
 
   @property
+  def en(self):
+    if (self._custom):
+      return ", ".join(
+        value for value in (
+          (self._custom.get("pref_en") or self.pref_en),
+          (self._custom.get("city_en") or self.city_en),
+          (self._custom.get("town_en") or self.town_en),
+          (self._custom.get("street_en") or self.street_en),
+          (self._custom.get("building_en") or self.building_en),
+        )
+        if value
+      )
+
+    return ", ".join(
+      value for value in (
+        self.pref_en,
+        self.city_en,
+        self.town_en,
+        self.street_en,
+        self.building_en,
+      )
+      if value
+    )
+
+  @property
   def address(self) -> str:
     if (self._custom):
       return (
@@ -88,7 +114,8 @@ class PostalAddress:
 
   def update_custom(self, custom: PostalAddressCustom):
     postal_address_custom_keys = ["pref", "city", "town", "street", "building",
-                                  "pref_kana", "city_kana", "town_kana", "street_kana", "building_kana"]
+                                  "pref_kana", "city_kana", "town_kana", "street_kana", "building_kana",
+                                  "pref_en", "city_en", "town_en", "street_en", "building_en"]
 
     updated_custom: PostalAddressCustom = {}
     for key in postal_address_custom_keys:
@@ -138,6 +165,9 @@ class PostalAddress:
       and self.pref_kana == address.pref_kana
       and self.city_kana == address.city_kana
       and self.town_kana == address.town_kana
+      and self.pref_en == address.pref_en
+      and self.city_en == address.city_en
+      and self.town_en == address.town_en
     )
 
   def _set_default_values(self):
@@ -154,6 +184,12 @@ class PostalAddress:
     self.town_kana = ""
     self.street_kana = ""
     self.building_kana = ""
+
+    self.pref_en = ""
+    self.city_en = ""
+    self.town_en = ""
+    self.street_en = ""
+    self.building_en = ""
 
   def _init_from_value(self, value: str):
     normalized_address = normalize_postal_code(value)
@@ -174,16 +210,19 @@ class PostalAddress:
         return
       
       raw_pref = prefecture_data.get("prefecture") or ""
-      pref, pref_kana = raw_pref.split("|")
+      pref, pref_kana, pref_en = raw_pref.split("|")
       self.pref = pref
       self.pref_kana = pref_kana
+      self.pref_en = normalize_en_part(pref_en)
 
       raw_city_town = prefecture_data.get(city_town_code) or ""
-      city, town, city_kana, town_kana = raw_city_town.split("|")
+      city, town, city_kana, town_kana, city_en, town_en = raw_city_town.split("|")
       self.city = city
       self.town = town
       self.city_kana = city_kana
       self.town_kana = town_kana
+      self.city_en = normalize_en_part(city_en)
+      self.town_en = normalize_en_part(town_en)
 
     except (ValueError, AttributeError, TypeError) as e:
       warnings.warn(f"郵便番号の該当住所を検索できません： {postal_code}: {e}", stacklevel=2)
