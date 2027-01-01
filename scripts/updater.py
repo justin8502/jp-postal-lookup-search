@@ -116,12 +116,12 @@ def extract_row(
 def extract_en_row(
   row: list[str],
   postal_code_map: dict[str, PostalMapEntry],
-  address_map: dict[str, AddressCityMap]) -> None:
+  address_map_en: dict[str, AddressCityMap]) -> None:
   (
     postal_code,
-    prefecture_name,
-    city_name,
-    town_name,
+    _prefecture_name,
+    _city_name,
+    _town_name,
     prefecture_en,
     city_en,
     town_en,
@@ -141,8 +141,15 @@ def extract_en_row(
       f"{current_entry}|{city_en}|{town_en}"
     )
 
+  recombined_town_key = postal_code_map[prefecture_code][city_town_code].split("|")[5]
+
+  cities = address_map_en.setdefault(prefecture_en, {})
+  towns = cities.setdefault(city_en, {})
+  towns[recombined_town_key] = postal_code
+
 def fetch_and_populate_maps() -> tuple[
   dict[str, PostalMapEntry],
+  dict[str, AddressCityMap],
   dict[str, AddressCityMap]
 ]:
   ken_all_url = get('https://www.post.japanpost.jp/service/search/zipcode/download/kogaki/zip/ken_all.zip')
@@ -151,6 +158,7 @@ def fetch_and_populate_maps() -> tuple[
 
   postal_code_map: dict[str, PostalMapEntry] = {}
   address_map: dict[str, AddressCityMap] = {}
+  address_map_en: dict[str, AddressCityMap] = {}
   with zip_file.open(files[0], 'r') as raw_content:
     jp_encoded_file = TextIOWrapper(raw_content, encoding='cp932', newline='')
     csvreader = csv.reader(jp_encoded_file)
@@ -164,14 +172,14 @@ def fetch_and_populate_maps() -> tuple[
     jp_encoded_file = TextIOWrapper(raw_content, encoding='cp932', newline='')
     csvreader = csv.reader(jp_encoded_file)
     for row in csvreader:
-      # print(row)
-      extract_en_row(row, postal_code_map, address_map)
+      extract_en_row(row, postal_code_map, address_map_en)
 
-  return postal_code_map, address_map
+  return postal_code_map, address_map, address_map_en
 
 def write_to_files(
   postal_code_map: dict[str, PostalMapEntry],
-  address_map: dict[str, AddressCityMap]
+  address_map: dict[str, AddressCityMap],
+  address_map_en: dict[str, AddressCityMap]
 ) -> None:
   script_dir = os.path.dirname(os.path.abspath(__file__))
   output_dir = os.path.abspath(os.path.join(script_dir, "../json"))
@@ -189,6 +197,7 @@ def write_to_files(
   ] = {
     "postal_code_lookup.json": postal_code_map,
     "address_lookup.json": address_map,
+    "address_lookup_en.json": address_map_en,
   }
 
   for filename, data in files.items():
@@ -227,10 +236,11 @@ def validate_data(postal_code_map: dict[str, PostalMapEntry], address_map: dict[
     )
 
 def main() -> None:
-  postal_code_map, address_map = fetch_and_populate_maps()
+  postal_code_map, address_map, address_map_en = fetch_and_populate_maps()
   validate_data(postal_code_map, address_map)
   dedupe_address_map(address_map)
-  write_to_files(postal_code_map, address_map)
+  dedupe_address_map(address_map_en)
+  write_to_files(postal_code_map, address_map, address_map_en)
 
 if __name__ == "__main__":
   main()
