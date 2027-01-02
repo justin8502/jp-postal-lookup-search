@@ -24,6 +24,10 @@ class AddressParts(TypedDict):
   city_kana: str
   town_kana: str
 
+  pref_en: str
+  city_en: str
+  town_en: str
+
 class PostalAddressCustom(TypedDict, total=False):
   pref: str
   city: str
@@ -36,6 +40,12 @@ class PostalAddressCustom(TypedDict, total=False):
   town_kana: str
   street_kana: str
   building_kana: str
+
+  pref_en: str
+  city_en: str
+  town_en: str
+  street_en: str
+  building_en: str
 
 SpecialNotes: TypeAlias = dict[str, list[str]]
 

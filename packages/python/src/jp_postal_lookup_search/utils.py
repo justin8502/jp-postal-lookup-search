@@ -13,12 +13,15 @@ from .constants import (
   SUFFIX_OPTIONS,
   PREFECTURE_DIGITS,
   HAS_PAREN_WITH_VALUES_COMMA,
+  HAS_KANJI_REGEX,
   NUMBER_RANGE_REGEX,
   STRIP_PAREN_REGEX,
   MATCH_COMMA_REGEX,
   MATCH_DASH_REGEX,
   MATCH_POSTAL_SYMBOL_REGEX,
-  MATCH_ICHI_EN
+  MATCH_ICHI_EN,
+  PREFECTURE_SUFFIXES_EN,
+  CITY_SUFFIXES_EN
 )
 
 def extract_query_positional_arguments(address: str) -> list[str]:
@@ -72,8 +75,10 @@ def normalize_address(address: str) -> str:
 def normalize_en_address(address: str) -> str:
   address = unicodedata.normalize("NFKC", address)
   address = re.sub(MATCH_COMMA_REGEX, ",", address)
-  address = re.sub(MATCH_DASH_REGEX, "-", address)
-  return address.title()
+  address = re.sub(MATCH_DASH_REGEX, " ", address)
+  address = re.sub(r"ō", "o", address)
+  address = re.sub(r"Ō", "O", address)
+  return address.upper()
 
 def normalize_en_part(part: str) -> str:
   part = normalize_en_address(part)
@@ -128,6 +133,25 @@ def normalize_strip_fill(
     stripped_key
   )
 
+def hamming_distance_pct(target_str: str, query_str: str) -> float:
+  target_str_len = len(target_str)
+  query_str_len = len(query_str)
+  max_len = max(target_str_len, query_str_len)
+
+  if max_len == 0:
+    return 0.0
+
+  diff = abs(target_str_len - query_str_len)
+
+  for i in range(min(target_str_len, query_str_len)):
+    if target_str[i] != query_str[i]:
+      diff += 1
+
+  return diff / max_len
+
+def search_has_kanji(address: str) -> bool:
+  return bool(re.search(HAS_KANJI_REGEX, address))
+
 def search_prefecture(i: int, pref_map: PrefMap, address: str) -> SearchReturn:
   return _search_simple_map(i, pref_map, address)
 
@@ -169,6 +193,27 @@ def search_town(i: int, town_map: TownMap, address: str) -> SearchReturn:
     return _search_result(i, ichien_other, True)
 
   return _search_result(i, None, False)
+
+def search_prefecture_en(pref_map: PrefMap, address_parts: list[str]) -> SearchReturn:
+  for key in pref_map:
+    potential_pref_suffixed = _generate_en_suffixes(key, "prefecture")
+    print(potential_pref_suffixed)
+    # if not key or key[0] != address[i]: continue
+    # normalized = normalize_strip_fill(address[i:i+len(key)], key)
+    # stripped_query = normalized.stripped_query
+    # stripped_key = normalized.stripped_key
+
+    # if stripped_key.startswith(stripped_query):
+    #   i += len(key)
+    #   return _search_result(i, key, False)
+
+  return _search_result(-1, None, False)
+
+def search_city_en(i: int, city_map: CityMap, address: str) -> SearchReturn:
+  return search_city(i, city_map, address)
+
+def search_town_en(i: int, town_map: TownMap, address: str) -> SearchReturn:
+  return search_town(i, town_map, address)
 
 def _update_special_notes(
   key: str,
@@ -212,3 +257,28 @@ def _search_result(
     key = key,
     completed = completed
   )
+
+def _generate_en_suffixes(query: str, step: str) -> list[str]:
+  if step == "prefecture":
+    suffix_map = PREFECTURE_SUFFIXES_EN
+  elif step == "city":
+    suffix_map = CITY_SUFFIXES_EN
+  else:
+    return []
+  
+  parts = query.strip().rsplit(" ", 1)
+
+  if len(parts) != 2:
+    return [query]
+
+  prefix, suffix = parts
+
+  if suffix.upper() not in suffix_map:
+    return [query]
+
+  candidates = [query, prefix]
+
+  for replacement in suffix_map[suffix.upper()]:
+    candidates.append(f"{prefix} {replacement}")
+
+  return candidates

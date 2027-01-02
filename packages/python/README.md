@@ -234,7 +234,3 @@ The development of this project is guided by 4 principles:
 2. 依存パッケージなし
 3. 使いやすさ・拡張性・処理速度を重視
 4. 必要ファイル量減少
-
-## Future Goals
-
-EN Translations

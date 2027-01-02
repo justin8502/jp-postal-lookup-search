@@ -57,3 +57,7 @@ postal_code_map: PostalCodeMap = validate_postal_code_map(json.loads(
 address_map: AddressMap = validate_address_map(json.loads(
   files(__package__).joinpath("data/address_lookup.json").read_text(encoding="utf-8")
 ))
+
+address_map_en: AddressMap = validate_address_map(json.loads(
+  files(__package__).joinpath("data/address_lookup_en.json").read_text(encoding="utf-8")
+))

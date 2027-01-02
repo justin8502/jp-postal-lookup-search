@@ -58,6 +58,19 @@ def test_postal_lookup_kana():
       f"expected {kana}, got {address_lookup_kana}"
     )
 
+def test_postal_lookup_en():
+  postal_codes = ["1500001", "3300802", "2730005"]
+  lookup_en = ["Tokyo-To, Shibuya-Ku, Jinguumae",
+               "Saitama-Ken, Saitama-Shi-Oomiya-Ku, Miyachou",
+               "Chiba-Ken, Funabashi-Shi, Honchou"]
+  
+  for postal_code, en in zip(postal_codes, lookup_en):
+    address_lookup_en = lookup_address_en_by_postal_code(postal_code)
+    assert address_lookup_en == address_lookup_en, (
+      f"Mismatch for {postal_code}: "
+      f"expected {en}, got {address_lookup_en}"
+    )
+
 def test_postal_lookup_normalization():
   postal_codes = [
     "1500001",
@@ -253,10 +266,10 @@ def print_benchmark_tests(func: Callable[[T], object], inputs: Iterable[T], name
 if __name__ == "__main__":
   # Since most of the checks are against static values, it is possible they could fail
   # if the dataset is updated. However, it is still a good benchmark.
-  print(lookup_address_en_by_postal_code("1110041"))
   test_bulk_postal_lookup()
   test_postal_lookup_parts()
   test_postal_lookup_kana()
+  test_postal_lookup_en()
   test_postal_lookup_normalization()
   test_fuzzy_matching()
   test_special_cases()

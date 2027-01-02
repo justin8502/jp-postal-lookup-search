@@ -10,14 +10,19 @@ from .constants import (
   SEARCH_FAILED_TOWN
 )
 from .postal_types import AddressParts
-from .data import postal_code_map, address_map
+from .data import postal_code_map, address_map, address_map_en
 from .utils import (
   normalize_postal_code,
   normalize_en_address,
+  normalize_en_part,
+  search_prefecture,
   search_city,
   search_town,
+  search_prefecture_en,
+  search_city_en,
+  search_town_en,
   split_postal_address,
-  search_prefecture,
+  search_has_kanji,
 )
 from functools import lru_cache
 
@@ -47,7 +52,10 @@ def lookup_address_parts_by_postal_code(postal_code: str) -> AddressParts:
     "town": "",
     "pref_kana": "",
     "city_kana": "",
-    "town_kana": ""
+    "town_kana": "",
+    "pref_en": "",
+    "city_en": "",
+    "town_en": ""
   }
   prefecture_code, city_town_code = split_postal_address(postal_code)
   prefecture_data: Dict[str, str] | None = postal_code_map.get(prefecture_code)
@@ -68,11 +76,13 @@ def lookup_address_parts_by_postal_code(postal_code: str) -> AddressParts:
   if raw_city_town is None:
     return address_parts
 
-  city, town, city_kana, town_kana, _city_en, _town_en = raw_city_town.split("|")
+  city, town, city_kana, town_kana, city_en, town_en = raw_city_town.split("|")
   address_parts["city"] = city
   address_parts["city_kana"] = city_kana
+  address_parts["city_en"] = city_en
   address_parts["town"] = town
   address_parts["town_kana"] = town_kana
+  address_parts["town_en"] = town_en
 
   return address_parts
 
@@ -110,23 +120,42 @@ def lookup_address_en_by_postal_code(postal_code: str) -> str:
 
   _pref, _pref_kana, pref_en = raw_pref.split("|")
   _city, _town, _city_kana, _town_kana, city_en, town_en = raw_city_town.split("|")
-  return normalize_en_address(pref_en + ", " + city_en + ", " + town_en)
+  return normalize_en_part(pref_en) + ", " + normalize_en_part(city_en) + ", " + normalize_en_part(town_en)
 
 @lru_cache(maxsize=10_000)
 def search_postal_code_by_address(address: str) -> str:
-  query_map = address_map
-  i = 0
+  if search_has_kanji(address):
+    query_map = address_map
+    i = 0
 
-  i, key, _completed = search_prefecture(i, query_map, address)
-  if (i >= len(address) or not key): return SEARCH_FAILED_PREFECTURE
+    i, key, _completed = search_prefecture(i, query_map, address)
+    if (i >= len(address) or not key): return SEARCH_FAILED_PREFECTURE
 
-  pref_map = query_map[key]
+    pref_map = query_map[key]
 
-  i, key, _completed = search_city(i, pref_map, address)
-  if (i >= len(address) or not key): return SEARCH_FAILED_CITY
+    i, key, _completed = search_city(i, pref_map, address)
+    if (i >= len(address) or not key): return SEARCH_FAILED_CITY
 
-  city_map = pref_map[key]
+    city_map = pref_map[key]
 
-  i, key, completed = search_town(i, city_map, address)
-  if completed and key: return city_map[key]
-  return SEARCH_FAILED_TOWN
+    i, key, completed = search_town(i, city_map, address)
+    if completed and key: return city_map[key]
+    return SEARCH_FAILED_TOWN
+  else:
+    query_map = address_map_en
+    address = normalize_en_address(address)
+    address_parts = address.strip().rsplit(",", 1)
+    i = 0
+    i, key, _completed = search_prefecture_en(query_map, address_parts)
+    if (i >= len(address) or not key): return SEARCH_FAILED_PREFECTURE
+
+    pref_map = query_map[key]
+
+    i, key, _completed = search_city_en(i, pref_map, address)
+    if (i >= len(address) or not key): return SEARCH_FAILED_CITY
+
+    city_map = pref_map[key]
+
+    i, key, completed = search_town_en(i, city_map, address)
+    if completed and key: return city_map[key]
+    return SEARCH_FAILED_TOWN
